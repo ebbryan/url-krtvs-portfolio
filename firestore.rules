@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace both emails before publishing.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "earlbryan.creatives@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Public portfolio content: anyone can read, only you can change.
+    match /reels/{id}       { allow read: if true; allow write: if isAdmin(); }
+    match /caseStudies/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Contact form: visitors can only create a well-formed inquiry addressed to you.
+    match /inquiries/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly(
+            ["name", "email", "budget", "details", "createdAt", "to", "replyTo", "message"])
+        && request.resource.data.to == "earlbryan.creatives@gmail.com"
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.replyTo == request.resource.data.email
+        && request.resource.data.budget is string && request.resource.data.budget.size() <= 20
+        && request.resource.data.details is string && request.resource.data.details.size() <= 4000
+        && request.resource.data.message.keys().hasOnly(["subject", "text"])
+        && request.resource.data.message.subject.size() <= 200
+        && request.resource.data.message.text.size() <= 5000
+        && request.resource.data.createdAt == request.time;
+    }
+  }
+}
