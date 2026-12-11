@@ -14,6 +14,10 @@ import { Reveal } from "@/components/reveal";
 import { About } from "@/components/about";
 import { ScrollIndicator } from "@/components/scroll-indicator";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+
 // Re-fetch work from Firestore at most once a minute.
 export const revalidate = 60;
 

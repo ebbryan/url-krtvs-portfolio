@@ -7,6 +7,7 @@ const inter = Inter({
   weight: ["400", "600", "800"],
   variable: "--font-inter",
 });
+
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
