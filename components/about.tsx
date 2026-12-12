@@ -8,7 +8,7 @@ import Image from "next/image";
 export function About() {
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
-  const nameLines = ["Earl", "Bura\u2011ay"];
+  const nameLines = ["Earl", "Bryan", "Bura\u2011ay"];
   useEffect(() => {
     const io = new IntersectionObserver(
       ([e]) => {
@@ -62,7 +62,7 @@ export function About() {
         {/* Replace with: <Image src="/me.jpg" alt="Your Name" fill className="object-cover" /> */}
         <Image
           src="/profile-picture.jpg"
-          alt="Your Name"
+          alt="Earl Bryan Bura-ay"
           fill
           className="object-cover"
         />

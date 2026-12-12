@@ -1,3 +1,4 @@
+import type { Reel } from "./data";
 import type { VideoSource } from "./data";
 
 /** Guesses the platform from a pasted link. */
@@ -61,4 +62,12 @@ export function imageSrc(url?: string, width = 1000): string | undefined {
   if (!url) return undefined;
   const id = /drive\.google\.com/.test(url) ? driveId(url) : null;
   return id ? `https://lh3.googleusercontent.com/d/${id}=w${width}` : url;
+}
+
+/** Uses the saved format; otherwise guesses from the link (YouTube watch links and Vimeo are landscape). */
+export function isLandscape(r: Reel): boolean {
+  if (r.orientation) return r.orientation === "landscape";
+  if (r.source === "youtube") return !/\/shorts\//.test(r.url ?? "");
+  if (r.source === "vimeo") return true;
+  return false;
 }

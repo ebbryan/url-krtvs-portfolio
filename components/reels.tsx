@@ -3,32 +3,29 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
 } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { categories, type Reel } from "@/lib/data";
-import { VideoPlayer } from "./video-player";
-import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { imageSrc } from "@/lib/video";
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, X } from "lucide-react";
+import { categories, type Reel } from "@/lib/data";
+import { imageSrc, isLandscape } from "@/lib/video";
+import { cn } from "@/lib/utils";
+import { VideoPlayer } from "./video-player";
 
 const gradient = (c: string) => `linear-gradient(160deg, ${c}, #111)`;
-const thumb = (r: Reel) =>
-  r.thumbUrl
-    ? `center / cover no-repeat url("${r.thumbUrl}")`
-    : gradient(r.color);
 
 export function Reels({ items }: { items: Reel[] }) {
   const [filter, setFilter] = useState<(typeof categories)[number]>("All");
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
+  const touch = useRef({ x: 0, y: 0 });
   const list = useMemo(
     () => items.filter((r) => filter === "All" || r.category === filter),
     [filter, items],
   );
-
   const show = useCallback(
     (i: number) => setIdx((i + list.length) % list.length),
     [list.length],
@@ -44,20 +41,26 @@ export function Reels({ items }: { items: Reel[] }) {
     requestAnimationFrame(() => setOpen(true));
   };
 
+  // Keyboard controls, and no page scrolling behind the player.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
-      if (e.key === "ArrowRight") show(idx + 1);
-      if (e.key === "ArrowLeft") show(idx - 1);
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") show(idx + 1);
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") show(idx - 1);
     };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [open, idx, show]);
 
   const current: Reel | undefined = list[idx];
+  const landscape = current ? isLandscape(current) : false;
   const btn =
-    "absolute grid size-12 place-items-center rounded-full bg-white/12 text-white transition hover:scale-110 hover:bg-accent";
+    "absolute z-10 grid size-12 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:scale-110 hover:bg-accent";
 
   return (
     <>
@@ -115,8 +118,17 @@ export function Reels({ items }: { items: Reel[] }) {
         aria-modal="true"
         aria-label={current?.title}
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+        onTouchStart={(e) => {
+          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }}
+        onTouchEnd={(e) => {
+          const dx = e.changedTouches[0].clientX - touch.current.x,
+            dy = e.changedTouches[0].clientY - touch.current.y;
+          if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx))
+            show(dy < 0 ? idx + 1 : idx - 1); // swipe up = next
+        }}
         className={cn(
-          "fixed inset-0 z-[55] grid place-items-center bg-black/70 backdrop-blur-[14px] transition-opacity duration-400",
+          "fixed inset-0 z-[55] grid place-items-center bg-black/80 backdrop-blur-[14px] transition-opacity duration-400 max-sm:bg-black",
           open ? "modal-open opacity-100" : "pointer-events-none opacity-0",
         )}
       >
@@ -125,20 +137,51 @@ export function Reels({ items }: { items: Reel[] }) {
           onClick={() => setOpen(false)}
           className={cn(
             btn,
-            "right-5 top-[calc(20px+env(safe-area-inset-top))]",
+            "right-4 top-[calc(16px+env(safe-area-inset-top))]",
           )}
         >
           <X className="size-5" />
         </button>
+        {/* Desktop arrows */}
         <button
           aria-label="Previous"
           onClick={() => show(idx - 1)}
-          className={cn(btn, "left-3")}
+          className={cn(btn, "left-3 max-sm:hidden")}
         >
           <ArrowLeft className="size-5" />
         </button>
+        <button
+          aria-label="Next"
+          onClick={() => show(idx + 1)}
+          className={cn(btn, "right-3 max-sm:hidden")}
+        >
+          <ArrowRight className="size-5" />
+        </button>
+        {/* Mobile up/down, like TikTok */}
+        <div className="absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-3 max-sm:flex">
+          <button
+            aria-label="Previous video"
+            onClick={() => show(idx - 1)}
+            className="grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur"
+          >
+            <ChevronUp className="size-5" />
+          </button>
+          <button
+            aria-label="Next video"
+            onClick={() => show(idx + 1)}
+            className="grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur"
+          >
+            <ChevronDown className="size-5" />
+          </button>
+        </div>
+
         <div
-          className="player grid aspect-[9/16] w-[min(360px,72vw)] place-items-center rounded-[20px] text-center text-white shadow-[0_30px_80px_rgba(0,0,0,.5)]"
+          className={cn(
+            "player grid place-items-center overflow-hidden text-center text-white shadow-[0_30px_80px_rgba(0,0,0,.5)]",
+            landscape
+              ? "aspect-video w-[min(960px,92vw)] rounded-[16px] max-sm:w-full max-sm:rounded-none"
+              : "aspect-[9/16] w-[min(360px,72vw)] rounded-[20px] max-sm:fixed max-sm:inset-0 max-sm:aspect-auto max-sm:h-dvh max-sm:w-full max-sm:rounded-none",
+          )}
           style={
             {
               background: current ? gradient(current.color) : undefined,
@@ -147,28 +190,29 @@ export function Reels({ items }: { items: Reel[] }) {
             } as CSSProperties
           }
         >
-          {open && current?.url ? (
-            <VideoPlayer reel={current} />
-          ) : (
-            <div>
-              <span className="rounded-full bg-white/18 px-2.5 py-0.5 text-[11px]">
-                {current?.category}
-              </span>
-              <h3 className="mb-1 mt-2.5 text-[22px] font-semibold">
-                {current?.title}
-              </h3>
-              <small>Your video plays here</small>
-            </div>
-          )}
+          <div
+            key={current?.id ?? idx}
+            className="reel-in size-full rounded-[inherit]"
+          >
+            {open && current?.url ? (
+              <VideoPlayer reel={current} />
+            ) : (
+              <div className="grid size-full place-items-center">
+                <div>
+                  <span className="rounded-full bg-white/18 px-2.5 py-0.5 text-[11px]">
+                    {current?.category}
+                  </span>
+                  <h3 className="mb-1 mt-2.5 text-[22px] font-semibold">
+                    {current?.title}
+                  </h3>
+                  <small>Your video plays here</small>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-        <button
-          aria-label="Next"
-          onClick={() => show(idx + 1)}
-          className={cn(btn, "right-3")}
-        >
-          <ArrowRight className="size-5" />
-        </button>
-        <span className="absolute bottom-[calc(24px+env(safe-area-inset-bottom))] text-[13px] text-white/70">
+
+        <span className="absolute bottom-[calc(24px+env(safe-area-inset-bottom))] z-10 text-[13px] text-white/70 max-sm:bottom-auto max-sm:left-4 max-sm:top-[calc(28px+env(safe-area-inset-top))]">
           {idx + 1} / {list.length}
         </span>
       </div>

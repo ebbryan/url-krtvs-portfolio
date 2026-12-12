@@ -278,6 +278,8 @@ function ReelForm() {
         color,
         createdAt: serverTimestamp(),
       };
+      const orientation = String(fd.get("orientation"));
+      if (orientation !== "auto") data.orientation = orientation;
       if (mode === "link") {
         const url = String(fd.get("url")),
           source = detectSource(url);
@@ -328,6 +330,11 @@ function ReelForm() {
             .map((c) => (
               <option key={c}>{c}</option>
             ))}
+        </select>
+        <select name="orientation" className={field} defaultValue="auto">
+          <option value="auto">Format: auto-detect</option>
+          <option value="portrait">Vertical (9:16)</option>
+          <option value="landscape">Landscape (16:9)</option>
         </select>
         <label className="flex items-center gap-2 text-sm">
           Placeholder color{" "}
