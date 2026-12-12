@@ -1,6 +1,8 @@
 import type { CaseStudy } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
+import Image from "next/image";
+import { imageSrc } from "@/lib/video";
 
 // Only real web links are clickable. This blocks "javascript:" style links.
 const safeLink = (l?: string) => (l && /^https?:\/\//i.test(l) ? l : undefined);
@@ -28,13 +30,22 @@ export function FeaturedWork({ items }: { items: CaseStudy[] }) {
           >
             <div className="overflow-hidden">
               <div
-                className="aspect-[16/10] transition-transform duration-800 ease-out-soft group-hover:scale-105"
+                className="relative aspect-[16/10] transition-transform duration-800 ease-out-soft group-hover:scale-105"
                 style={{
-                  background: f.thumbUrl
-                    ? `center / cover no-repeat url("${f.thumbUrl}")`
-                    : `linear-gradient(140deg, ${f.color}, #111)`,
+                  background: `linear-gradient(140deg, ${f.color}, #111)`,
                 }}
-              />
+              >
+                {f.thumbUrl && (
+                  <Image
+                    src={imageSrc(f.thumbUrl)!}
+                    alt=""
+                    fill
+                    sizes="(max-width: 700px) 100vw, 360px"
+                    className="object-cover"
+                    priority={i === 0}
+                  />
+                )}
+              </div>
             </div>
             <div className="p-[18px]">
               <div className="flex items-start justify-between gap-3">
