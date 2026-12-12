@@ -17,6 +17,7 @@ export type Reel = {
   thumbUrl?: string;
   storagePath?: string;
   thumbPath?: string;
+  orientation?: "portrait" | "landscape";
 };
 export type CaseStudy = {
   id?: string;
