@@ -1,5 +1,5 @@
 // Placeholder content. Later this moves to Firestore.
-export type Category = "UGC" | "Reels" | "Podcast" | "AI Video";
+export type Category = "UGC" | "Reels" | "Podcast" | "AI Video" | "Explainer";
 export type VideoSource =
   | "upload"
   | "drive"
@@ -36,6 +36,7 @@ export const categories = [
   "Reels",
   "Podcast",
   "AI Video",
+  "Explainer",
 ] as const;
 
 export const featured: CaseStudy[] = [
@@ -57,6 +58,12 @@ export const featured: CaseStudy[] = [
     tags: ["AI Video", "Generative", "Ads"],
     color: "#8a5cf6",
   },
+  {
+    title: "Explainer: How It Works",
+    meta: "Explainer video, 2026",
+    tags: ["Explainer", "How-to", "Product"],
+    color: "#4a90e2",
+  },
 ];
 
 export const reels: Reel[] = [
@@ -70,6 +77,7 @@ export const reels: Reel[] = [
   { title: "Founder Story", category: "Podcast", color: "#6b8fa3" },
   { title: "AI Product Spot", category: "AI Video", color: "#8a5cf6" },
   { title: "AI Avatar Explainer", category: "AI Video", color: "#00b3a4" },
+  { title: "Explainer: How It Works", category: "Explainer", color: "#4a90e2" },
 ];
 
 export const clients = [

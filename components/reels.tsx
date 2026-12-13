@@ -26,6 +26,13 @@ export function Reels({ items }: { items: Reel[] }) {
     () => items.filter((r) => filter === "All" || r.category === filter),
     [filter, items],
   );
+
+  const counts = useMemo(() => {
+    const m: Record<string, number> = { All: items.length };
+    for (const r of items) m[r.category] = (m[r.category] ?? 0) + 1;
+    return m;
+  }, [items]);
+
   const show = useCallback(
     (i: number) => setIdx((i + list.length) % list.length),
     [list.length],
@@ -70,13 +77,21 @@ export function Reels({ items }: { items: Reel[] }) {
             key={c}
             onClick={() => setFilter(c)}
             className={cn(
-              "rounded-full border px-4 py-2 transition-colors",
+              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 leading-none transition-colors",
               c === filter
                 ? "bg-primary text-primary-foreground"
                 : "hover:bg-border",
             )}
           >
-            {c}
+            <span>{c}</span>
+            <span
+              className={cn(
+                "text-xs tabular-nums",
+                c === filter ? "opacity-70" : "text-muted-foreground",
+              )}
+            >
+              {counts[c] ?? 0}
+            </span>
           </button>
         ))}
       </div>
